@@ -30,6 +30,11 @@ import org.springframework.web.bind.annotation.PostMapping;
 
 import jakarta.validation.Valid;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import java.time.Instant;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.samples.petclinic.system.metering.OwnerMonthlyUsageCollector;
 
 /**
  * @author Juergen Hoeller
@@ -42,10 +47,15 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 class VisitController {
 
+	private static final Log logger = LogFactory.getLog(VisitController.class);
+
 	private final OwnerRepository owners;
 
-	public VisitController(OwnerRepository owners) {
+	private final ObjectProvider<OwnerMonthlyUsageCollector> meteringCollector;
+
+	public VisitController(OwnerRepository owners, ObjectProvider<OwnerMonthlyUsageCollector> meteringCollector) {
 		this.owners = owners;
+		this.meteringCollector = meteringCollector;
 	}
 
 	@InitBinder
@@ -94,6 +104,8 @@ class VisitController {
 
 	// Spring MVC calls method loadPetWithVisit(...) before processNewVisitForm is
 	// called
+	// Spring MVC calls method loadPetWithVisit(...) before processNewVisitForm is
+	// called
 	@PostMapping("/owners/{ownerId}/pets/{petId}/visits/new")
 	public String processNewVisitForm(@ModelAttribute Owner owner, @PathVariable int petId, @Valid Visit visit,
 			BindingResult result, RedirectAttributes redirectAttributes) {
@@ -107,6 +119,15 @@ class VisitController {
 
 		owner.addVisit(petId, visit);
 		this.owners.save(owner);
+		try {
+			OwnerMonthlyUsageCollector collector = this.meteringCollector.getIfAvailable();
+			if (collector != null) {
+				collector.recordOwnerAction(owner.getId(), Instant.now());
+			}
+		}
+		catch (Throwable t) {
+			logger.warn("metering recordOwnerAction failed after visit booking", t);
+		}
 		redirectAttributes.addFlashAttribute("message", "Your visit has been booked");
 		return "redirect:/owners/{ownerId}";
 	}

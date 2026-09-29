@@ -37,6 +37,11 @@ import org.springframework.web.servlet.ModelAndView;
 import jakarta.validation.Valid;
 
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import java.time.Instant;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.samples.petclinic.system.metering.OwnerMonthlyUsageCollector;
 
 /**
  * @author Juergen Hoeller
@@ -50,10 +55,15 @@ class OwnerController {
 
 	private static final String VIEWS_OWNER_CREATE_OR_UPDATE_FORM = "owners/createOrUpdateOwnerForm";
 
+	private static final Log logger = LogFactory.getLog(OwnerController.class);
+
 	private final OwnerRepository owners;
 
-	public OwnerController(OwnerRepository owners) {
+	private final ObjectProvider<OwnerMonthlyUsageCollector> meteringCollector;
+
+	public OwnerController(OwnerRepository owners, ObjectProvider<OwnerMonthlyUsageCollector> meteringCollector) {
 		this.owners = owners;
+		this.meteringCollector = meteringCollector;
 	}
 
 	@InitBinder
@@ -82,6 +92,15 @@ class OwnerController {
 		}
 
 		this.owners.save(owner);
+		try {
+			OwnerMonthlyUsageCollector collector = this.meteringCollector.getIfAvailable();
+			if (collector != null) {
+				collector.recordOwnerAction(owner.getId(), Instant.now());
+			}
+		}
+		catch (Throwable t) {
+			logger.warn("metering recordOwnerAction failed after owner creation", t);
+		}
 		redirectAttributes.addFlashAttribute("message", "New Owner Created");
 		return "redirect:/owners/" + owner.getId();
 	}
@@ -166,6 +185,15 @@ class OwnerController {
 
 		owner.setId(ownerId);
 		this.owners.save(owner);
+		try {
+			OwnerMonthlyUsageCollector collector = this.meteringCollector.getIfAvailable();
+			if (collector != null) {
+				collector.recordOwnerAction(owner.getId(), Instant.now());
+			}
+		}
+		catch (Throwable t) {
+			logger.warn("metering recordOwnerAction failed after owner update", t);
+		}
 		redirectAttributes.addFlashAttribute("message", "Owner Values Updated");
 		return "redirect:/owners/{ownerId}";
 	}

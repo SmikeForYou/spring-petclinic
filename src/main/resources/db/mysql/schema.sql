@@ -54,3 +54,12 @@ CREATE TABLE IF NOT EXISTS visits (
   description VARCHAR(255),
   FOREIGN KEY (pet_id) REFERENCES pets(id)
 ) engine=InnoDB;
+CREATE TABLE IF NOT EXISTS metering_owner_month (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  measure_key VARCHAR(80) NOT NULL,
+  year_month VARCHAR(7) NOT NULL,
+  owner_id INT NOT NULL,
+  recorded_at DATETIME NOT NULL,
+  UNIQUE KEY uq_metering_owner_month (measure_key, year_month, owner_id),
+  KEY ix_metering_owner_month_mkym (measure_key, year_month)
+) engine=InnoDB;
