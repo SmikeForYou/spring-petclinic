@@ -63,3 +63,10 @@ CREATE TABLE visits (
 );
 ALTER TABLE visits ADD CONSTRAINT fk_visits_pets FOREIGN KEY (pet_id) REFERENCES pets (id);
 CREATE INDEX visits_pet_id ON visits (pet_id);
+DROP TABLE monthly_active_owner IF EXISTS;
+CREATE TABLE monthly_active_owner (
+  year_month VARCHAR(7) NOT NULL,
+  owner_id   INTEGER NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (year_month, owner_id)
+);

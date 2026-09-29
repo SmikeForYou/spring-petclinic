@@ -51,3 +51,9 @@ CREATE TABLE IF NOT EXISTS visits (
   description TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_visits_pet_id ON visits (pet_id);
+CREATE TABLE IF NOT EXISTS monthly_active_owner (
+  year_month VARCHAR(7) NOT NULL,
+  owner_id   INT NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (year_month, owner_id)
+);
