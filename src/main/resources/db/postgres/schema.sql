@@ -51,3 +51,12 @@ CREATE TABLE IF NOT EXISTS visits (
   description TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_visits_pet_id ON visits (pet_id);
+CREATE TABLE IF NOT EXISTS metering_owner_month (
+  id          BIGSERIAL PRIMARY KEY,
+  measure_key VARCHAR(80) NOT NULL,
+  year_month  VARCHAR(7)  NOT NULL,
+  owner_id    INTEGER     NOT NULL,
+  recorded_at TIMESTAMP   NOT NULL,
+  CONSTRAINT uq_metering_owner_month UNIQUE (measure_key, year_month, owner_id)
+);
+CREATE INDEX IF NOT EXISTS ix_metering_owner_month_mkym ON metering_owner_month (measure_key, year_month);
