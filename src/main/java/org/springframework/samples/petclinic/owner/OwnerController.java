@@ -37,6 +37,7 @@ import org.springframework.web.servlet.ModelAndView;
 import jakarta.validation.Valid;
 
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.samples.petclinic.metering.MonthlyActiveOwnerCollector;
 
 /**
  * @author Juergen Hoeller
@@ -52,8 +53,11 @@ class OwnerController {
 
 	private final OwnerRepository owners;
 
-	public OwnerController(OwnerRepository owners) {
+	private final MonthlyActiveOwnerCollector meteringCollector;
+
+	public OwnerController(OwnerRepository owners, MonthlyActiveOwnerCollector meteringCollector) {
 		this.owners = owners;
+		this.meteringCollector = meteringCollector;
 	}
 
 	@InitBinder
@@ -82,6 +86,7 @@ class OwnerController {
 		}
 
 		this.owners.save(owner);
+		this.meteringCollector.record(owner.getId());
 		redirectAttributes.addFlashAttribute("message", "New Owner Created");
 		return "redirect:/owners/" + owner.getId();
 	}
@@ -166,6 +171,7 @@ class OwnerController {
 
 		owner.setId(ownerId);
 		this.owners.save(owner);
+		this.meteringCollector.record(owner.getId());
 		redirectAttributes.addFlashAttribute("message", "Owner Values Updated");
 		return "redirect:/owners/{ownerId}";
 	}

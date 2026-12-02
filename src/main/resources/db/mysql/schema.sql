@@ -54,3 +54,9 @@ CREATE TABLE IF NOT EXISTS visits (
   description VARCHAR(255),
   FOREIGN KEY (pet_id) REFERENCES pets(id)
 ) engine=InnoDB;
+CREATE TABLE IF NOT EXISTS monthly_active_owner (
+  `year_month` VARCHAR(7) NOT NULL,
+  owner_id INT(4) UNSIGNED NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`year_month`, owner_id)
+) engine=InnoDB;
